@@ -41,7 +41,6 @@ class UserDaoImplIT {
         cfg.setProperty("hibernate.connection.password", postgres.getPassword());
 
         // Настройки Hibernate
-        cfg.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect");
         cfg.setProperty("hibernate.hbm2ddl.auto", "create-drop"); // Создаст таблицу при старте и удалит при завершении
         cfg.setProperty("hibernate.show_sql", "true");
 
