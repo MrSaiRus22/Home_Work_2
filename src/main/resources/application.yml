@@ -2,7 +2,7 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/userdb
     username: postgres
-    password: Assassin1357592002!
+    password: тут должен быть пароль
     driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false
