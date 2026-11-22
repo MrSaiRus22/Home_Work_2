@@ -1,54 +1,69 @@
 package com.example.userservice.service;
 
-import com.example.userservice.dao.UserDao;
+import com.example.userservice.dto.UserDto;
 import com.example.userservice.entity.User;
+import com.example.userservice.repository.UserRepository;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
+@Service
 public class UserServiceImpl implements UserService {
-    private final UserDao userDao;
 
-    // Внедряем DAO через конструктор (это позволит замокать его в тестах)
-    public UserServiceImpl(UserDao userDao) {
-        this.userDao = userDao;
+    private final UserRepository userRepository;
+
+    public UserServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @Override
-    public User createUser(String name, String email, Integer age) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Name cannot be empty");
-        }
-        if (email == null || !email.contains("@")) {
-            throw new IllegalArgumentException("Invalid email");
-        }
-        User user = new User(name, email, age);
-        return userDao.save(user);
+    public UserDto createUser(UserDto userDto) {
+        User user = new User(userDto.getName(), userDto.getEmail(), userDto.getAge());
+        User saved = userRepository.save(user);
+        return mapToDto(saved);
     }
 
     @Override
-    public Optional<User> getUserById(Long id) {
-        return userDao.findById(id);
+    public UserDto getUserById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return mapToDto(user);
     }
 
     @Override
-    public List<User> getAllUsers() {
-        return userDao.findAll();
+    public List<UserDto> getAllUsers() {
+        return userRepository.findAll().stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public User updateUser(Long id, String name, String email, Integer age) {
-        User user = userDao.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+    public UserDto updateUser(Long id, UserDto userDto) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (name != null && !name.trim().isEmpty()) user.setName(name);
-        if (email != null && email.contains("@")) user.setEmail(email);
-        if (age != null && age > 0) user.setAge(age);
+        if (userDto.getName() != null) user.setName(userDto.getName());
+        if (userDto.getEmail() != null) user.setEmail(userDto.getEmail());
+        if (userDto.getAge() != null) user.setAge(userDto.getAge());
 
-        return userDao.update(user);
+        User updated = userRepository.save(user);
+        return mapToDto(updated);
     }
 
     @Override
     public void deleteUser(Long id) {
-        userDao.deleteById(id);
+        userRepository.deleteById(id);
+    }
+
+    // Маппинг Entity -> DTO
+    private UserDto mapToDto(User user) {
+        UserDto dto = new UserDto();
+        dto.setId(user.getId());
+        dto.setName(user.getName());
+        dto.setEmail(user.getEmail());
+        dto.setAge(user.getAge());
+        dto.setCreatedAt(user.getCreatedAt());
+        return dto;
     }
 }
