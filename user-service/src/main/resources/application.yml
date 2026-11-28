@@ -1,8 +1,13 @@
 spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
   datasource:
     url: jdbc:postgresql://localhost:5432/userdb
     username: postgres
-    password: тут должен быть пароль
+    password: пароль бд
     driver-class-name: org.postgresql.Driver
   jpa:
     open-in-view: false

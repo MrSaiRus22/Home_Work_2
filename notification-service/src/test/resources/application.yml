@@ -1,0 +1,9 @@
+spring:
+  mail:
+    host: localhost
+    port: 3025 # Порт, который слушает GreenMail
+    username: test
+    password: test
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
