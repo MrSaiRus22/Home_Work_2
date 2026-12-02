@@ -12,15 +12,21 @@ import java.util.stream.Collectors;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final KafkaProducerService kafkaProducerService;
 
-    public UserServiceImpl(UserRepository userRepository) {
+    public UserServiceImpl(UserRepository userRepository, KafkaProducerService kafkaProducerService) {
         this.userRepository = userRepository;
+        this.kafkaProducerService = kafkaProducerService;
     }
 
     @Override
     public UserDto createUser(UserDto userDto) {
         User user = new User(userDto.getName(), userDto.getEmail(), userDto.getAge());
         User saved = userRepository.save(user);
+
+        // Отправка события в Kafka
+        kafkaProducerService.sendUserEvent("CREATE", saved.getEmail());
+
         return mapToDto(saved);
     }
 
@@ -53,7 +59,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        userRepository.delete(user);
+
+        // Отправка события в Kafka
+        kafkaProducerService.sendUserEvent("DELETE", user.getEmail());
     }
 
     // Маппинг Entity -> DTO
